@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "krypt",
+  "version": "${version}",
+  "name": "KRYPT CLIENT",
+  "description": "Client-side mod with its own ClickGUI, a catalog of visual configurations and a config library.",
+  "authors": ["KRYPT"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.krypt.client.KryptClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
