@@ -36,53 +36,13 @@ public class KryptScreen extends Screen {
             String tab = tabs[i];
 
             addRenderableWidget(
-                Button.builder(Component.literal(tab), button -> {
-                    KryptSettings.activeTab = tab;
-                    rebuildWidgets();
-                })
+                Button.builder(Component.literal(tab), button ->
+                    KryptSettings.activeTab = tab
+                )
                 .bounds(panelX + 15, panelY + 65 + i * 38, 125, 30)
                 .build()
             );
         }
-
-        int contentX = panelX + 170;
-        int contentY = panelY + 100;
-
-        switch (KryptSettings.activeTab) {
-            case "Visuals" -> {
-                addToggleButton(contentX, contentY, "FPS Counter", "fps", KryptSettings.showFPS);
-                addToggleButton(contentX, contentY + 40, "Coordinates", "coordinates", KryptSettings.showCoordinates);
-                addToggleButton(contentX, contentY + 80, "Full Bright", "fullbright", KryptSettings.fullBright);
-            }
-
-            case "Settings" -> {
-                addToggleButton(contentX, contentY, "Animations", "animations", KryptSettings.animations);
-                addToggleButton(contentX, contentY + 40, "Notifications", "notifications", KryptSettings.notifications);
-                addToggleButton(contentX, contentY + 80, "Client Enabled", "enabled", KryptSettings.enabled);
-            }
-        }
-    }
-
-    private void addToggleButton(
-        int x,
-        int y,
-        String name,
-        String setting,
-        boolean enabled
-    ) {
-        String state = enabled ? "ON" : "OFF";
-
-        addRenderableWidget(
-            Button.builder(
-                Component.literal(name + "  [" + state + "]"),
-                button -> {
-                    KryptSettings.toggle(setting);
-                    rebuildWidgets();
-                }
-            )
-            .bounds(x, y, 275, 30)
-            .build()
-        );
     }
 
     @Override
@@ -92,7 +52,12 @@ public class KryptScreen extends Screen {
         int mouseY,
         float partialTick
     ) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        // Затемнение мира без размытия
+        graphics.fill(
+            0, 0,
+            this.width, this.height,
+            0x80000000
+        );
 
         int x = panelX;
         int y = panelY;
@@ -147,6 +112,7 @@ public class KryptScreen extends Screen {
 
         renderContent(graphics, x + 170, y + 95);
 
+        // Отрисовка кнопок интерфейса
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
@@ -159,6 +125,10 @@ public class KryptScreen extends Screen {
 
             case "Visuals" -> {
                 drawInfo(graphics, x, y, "Visual settings");
+
+                drawToggle(graphics, x, y + 35, "FPS Counter", KryptSettings.showFPS);
+                drawToggle(graphics, x, y + 65, "Coordinates", KryptSettings.showCoordinates);
+                drawToggle(graphics, x, y + 95, "Full Bright", KryptSettings.fullBright);
             }
 
             case "Configs" -> {
@@ -168,6 +138,10 @@ public class KryptScreen extends Screen {
 
             case "Settings" -> {
                 drawInfo(graphics, x, y, "Client settings");
+
+                drawToggle(graphics, x, y + 35, "Animations", KryptSettings.animations);
+                drawToggle(graphics, x, y + 65, "Notifications", KryptSettings.notifications);
+                drawToggle(graphics, x, y + 95, "Client Enabled", KryptSettings.enabled);
             }
 
             case "About" -> {
@@ -202,6 +176,62 @@ public class KryptScreen extends Screen {
             y,
             0xFFB8C7D9
         );
+    }
+
+    private void drawToggle(
+        GuiGraphics graphics,
+        int x,
+        int y,
+        String name,
+        boolean enabled
+    ) {
+        drawInfo(graphics, x, y, name);
+
+        graphics.drawString(
+            this.font,
+            Component.literal(enabled ? "ON" : "OFF"),
+            x + 240,
+            y,
+            enabled ? 0xFF00D6FF : 0xFFFF6262
+        );
+
+        graphics.fill(
+            x,
+            y + 17,
+            x + 275,
+            y + 18,
+            0xFF263747
+        );
+    }
+
+    @Override
+    public boolean mouseClicked(
+        double mouseX,
+        double mouseY,
+        int button
+    ) {
+        if (button == 0) {
+            int contentX = panelX + 170;
+            int contentY = panelY + 95;
+
+            if (mouseX >= contentX && mouseX <= contentX + 275) {
+                int row = (int) ((mouseY - contentY - 25) / 30);
+
+                if (KryptSettings.activeTab.equals("Visuals")) {
+                    if (row == 0) KryptSettings.toggle("fps");
+                    if (row == 1) KryptSettings.toggle("coordinates");
+                    if (row == 2) KryptSettings.toggle("fullbright");
+                }
+
+                if (KryptSettings.activeTab.equals("Settings")) {
+                    if (row == 0) KryptSettings.toggle("animations");
+                    if (row == 1) KryptSettings.toggle("notifications");
+                    if (row == 2) KryptSettings.toggle("enabled");
+                }
+            }
+        }
+
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
